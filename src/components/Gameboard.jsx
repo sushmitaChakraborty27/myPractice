@@ -6,28 +6,41 @@ const initialGameBoard = [
   [null, null, null],
 ];
 
-const currentSymbol = "X";
-
-export default function Gameboard() {
+export default function Gameboard({activePlayer, onSquareSelect}) {
   const [gameBoardValue, setGameBoardValue] = useState(initialGameBoard);
 
-  const setPlayerSymbol = (selectedRow, selectedCol) => {
+  const handleSelectSquare = (selectedRow, selectedCol) => {
     console.log("selectedRow : ", selectedRow);
     console.log("selectedCol : ", selectedCol);
 
-    setGameBoardValue((currentValueArr_) => {
+    //updating the previous array by copying the prev value
+    setGameBoardValue(existingValueArr => {
+      const updatedBoardArr_ = [...existingValueArr.map((innerArray) => [...innerArray])];
+      updatedBoardArr_[selectedRow][selectedCol] = activePlayer;
+      return updatedBoardArr_;
+    })
+
+    onSquareSelect();
+    //setCurrentSymbol(existingSymbol => existingSymbol == "X" ? "O" : "X");
+
+    //updating the previous value
+    /* setGameBoardValue((currentValueArr_) => {
       return currentValueArr_.map((rowVal, rowIndex) => {
         if (rowIndex == selectedRow) {
-          rowVal.map((colVal, colIndex) => {
+          return rowVal.map((colVal, colIndex) => {
             if (colIndex == selectedCol) {
-              colVal = currentSymbol;
+              return activePlayer;
+            }else{
+              return colVal;
             }
           });
+        }else{
+          return rowVal;
         }
       });
-    });
+    }); */
 
-    currentSymbol = currentSymbol == "X" ? "O" : "X";
+    
   };
   return (
     <ol id="game-board">
@@ -36,7 +49,7 @@ export default function Gameboard() {
           <ol>
             {rowEntry.map((playerSymbol, colIndex) => (
               <li key={colIndex}>
-                <button onClick={() => setPlayerSymbol(rowIndex, colIndex)}>
+                <button onClick={() => handleSelectSquare(rowIndex, colIndex)}>
                   {playerSymbol}
                 </button>
               </li>

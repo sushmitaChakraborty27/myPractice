@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function Player({ playerName, playerSymbol }) {
+export default function Player({ playerName, playerSymbol, isActive }) {
   const [isEditing, setIsEditing] = useState(false);
   const [newPlayerName, setPlayerName] = useState(playerName);
 
@@ -16,7 +16,7 @@ export default function Player({ playerName, playerSymbol }) {
   };
 
   return (
-    <li>
+    <li className={isActive ? "active" : undefined}>
       <span className="player">
         {isEditing ? (
           <input
