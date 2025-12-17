@@ -13,13 +13,18 @@ const initialGameBoard = [
 
 function App() {
   const [gameTurn, setGameTurn] = useState([]);
+  const [playerNameObj, setPlayerNameObj] = useState({
+    "X" : "Player 1",
+    "O" : "Player 2"
+  });
   //const [winner, setWinner] = useState();
 
   let winner = undefined;
   //const [activePlayer, setActivePlayer] = useState("X");
 
   //create the gameboard value a derived state from the turns state
-  let gameBoardValue = initialGameBoard;
+  //let gameBoardValue = initialGameBoard;
+  let gameBoardValue = JSON.parse(JSON.stringify(initialGameBoard));
   for(let entry of gameTurn){
     let {square, player} = entry;
     let {row, col} = square;
@@ -39,7 +44,8 @@ function App() {
     if(symb_sq1 && symb_sq2 && symb_sq3){
       let winnerFoundFlag = symb_sq1 == symb_sq2 && symb_sq1 == symb_sq3;
       if(winnerFoundFlag){
-        winner = symb_sq1; //as all the symbols are same
+        //winner = symb_sq1; //as all the symbols are same, this gives SYMBOL
+        winner = playerNameObj[symb_sq1]; //as all the symbols are same, this gives NAME
         console.log("WINNER FOUND !!!");
         break;
       }
@@ -79,14 +85,30 @@ function App() {
     })
   }
 
+  const onSelectRematch = () => {
+    setGameTurn([]);
+  }
+
+  const onPlayerUpdate = (symbol, playerNameProvided) =>{
+    setPlayerNameObj(oldPlayerNameObj => {
+      let newPlayerNameObj = {...oldPlayerNameObj,
+        [symbol] : playerNameProvided
+      }
+
+      return newPlayerNameObj;
+    })
+  }
+
+  let hasDraw = (!winner && gameTurn.length == 9) //no winner found and also the turn is 9 now
+
   return (
     <main>
       <div id="game-container">
         <ol id="players" className="highlight-player">
-          <Player playerName="Player 1" playerSymbol="X" isActive={activePlayer == "X"}/>
-          <Player playerName="Player 2" playerSymbol="O" isActive={activePlayer == "O"} />
+          <Player playerName="Player 1" playerSymbol="X" isActive={activePlayer == "X"} onPlayerNameChange={onPlayerUpdate}/>
+          <Player playerName="Player 2" playerSymbol="O" isActive={activePlayer == "O"} onPlayerNameChange={onPlayerUpdate} />
         </ol>
-        {winner && <Gameover winner={winner} />}
+        {(winner || hasDraw) && <Gameover winner={winner} forRematch={onSelectRematch}/>}
         <Gameboard activePlayer={activePlayer} onSquareSelect={handleSquareSelect} gameBoardValue={gameBoardValue}/>
       </div>
       <Logs turns={gameTurn}/>

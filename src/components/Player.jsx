@@ -1,12 +1,17 @@
 import { useState } from "react";
 
-export default function Player({ playerName, playerSymbol, isActive }) {
+export default function Player({ playerName, playerSymbol, isActive, onPlayerNameChange }) {
   const [isEditing, setIsEditing] = useState(false);
   const [newPlayerName, setPlayerName] = useState(playerName);
 
   const handleEditClick = () => {
     //setIsEditing(stateflag);
     setIsEditing((editingRecentVal) => !editingRecentVal); //using the updater function to get the most recent value
+
+    if(isEditing){ //as this will take the last value, which will be true if last action was save
+      onPlayerNameChange(playerSymbol, newPlayerName);
+    }
+    
   };
 
   const updatingPlayerName = (e) => {
